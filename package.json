@@ -1,3 +1,18 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:05983ed1f553d38559a8a2fb387c8fda807449895909a659325e12c4144f34fc
-size 316
+{
+  "name": "splatviz",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.0.10"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "^2.0.0",
+    "three": "^0.180.0"
+  }
+}
