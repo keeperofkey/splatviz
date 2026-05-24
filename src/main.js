@@ -644,6 +644,8 @@ function createCapturedMesh() {
 
     mesh.initialized.catch((error) => {
         console.error(error)
+        activeSource = "procedural"
+        updateSourceVisibility()
         setStatus("Could not load /scene.ply. Keeping the procedural splat source active.")
     })
 
@@ -651,26 +653,40 @@ function createCapturedMesh() {
 }
 
 const proceduralMesh = createProceduralMesh()
-const capturedMesh = createCapturedMesh()
+let capturedMesh = null
 scene.add(proceduralMesh)
-scene.add(capturedMesh)
 
 let activeSource = "procedural"
+
+function ensureCapturedMesh() {
+    if (!capturedMesh) {
+        capturedMesh = createCapturedMesh()
+        scene.add(capturedMesh)
+    }
+
+    return capturedMesh
+}
 
 function updateSourceVisibility() {
     const proceduralVisible = activeSource === "procedural"
     proceduralMesh.visible = proceduralVisible
-    capturedMesh.visible = !proceduralVisible
+
+    if (capturedMesh) {
+        capturedMesh.visible = !proceduralVisible
+    }
+
     toggleButton.textContent = proceduralVisible ? "Use captured scene" : "Use procedural flock"
 }
 
 function toggleSource() {
-    activeSource = activeSource === "procedural" ? "captured" : "procedural"
-    updateSourceVisibility()
-
-    if (activeSource === "captured") {
-        setStatus("Switched to captured scene. If /scene.ply is missing, the console will show the load error.")
+    if (activeSource === "procedural") {
+        activeSource = "captured"
+        ensureCapturedMesh()
+        updateSourceVisibility()
+        setStatus("Loading captured scene from /scene.ply...")
     } else {
+        activeSource = "procedural"
+        updateSourceVisibility()
         setStatus("Switched to procedural flock.")
     }
 }
@@ -731,11 +747,15 @@ renderer.setAnimationLoop(() => {
     wingFlapUniform.value = tuning.wingFlap
     turnCoherenceUniform.value = tuning.turnCoherence
 
-    // Spark's splat pipeline needs the mesh marked dirty when a worldModifier is
-    // driven by changing uniforms. Without this, it may only visibly refresh when
-    // another interaction (like camera movement) forces an update.
-    proceduralMesh.needsUpdate = true
-    capturedMesh.needsUpdate = true
+    // Spark's splat pipeline needs the active mesh marked dirty when a
+    // worldModifier is driven by changing uniforms. Without this, it may only
+    // visibly refresh when another interaction (like camera movement) forces an
+    // update. Keep inactive meshes clean so hidden sources do not do extra work.
+    if (activeSource === "procedural") {
+        proceduralMesh.needsUpdate = true
+    } else if (capturedMesh) {
+        capturedMesh.needsUpdate = true
+    }
 
     bassReadout.textContent = audioLevels.bass.toFixed(2)
     midReadout.textContent = audioLevels.mid.toFixed(2)
