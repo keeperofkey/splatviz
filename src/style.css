@@ -57,9 +57,12 @@ label {
   pointer-events: auto;
 }
 
-h1 {
-  margin: 0 0 10px;
-  font-size: 1.2rem;
+.panel.is-collapsed {
+  display: none;
+}
+
+.panel-body {
+  display: block;
 }
 
 p {
@@ -83,6 +86,10 @@ kbd {
   margin: 14px 0;
 }
 
+.panel-body > .controls:first-child {
+  margin-top: 0;
+}
+
 button,
 .file-picker {
   display: inline-flex;
@@ -100,6 +107,11 @@ button,
 button:hover,
 .file-picker:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .file-picker input {
@@ -151,6 +163,31 @@ button:hover,
 
 .tuning input[type='range'] {
   width: 100%;
+}
+
+.midi-binding {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.midi-binding button {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+}
+
+.midi-binding button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.midi-binding small {
+  color: rgba(232, 237, 248, 0.58);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 #audio-element {
